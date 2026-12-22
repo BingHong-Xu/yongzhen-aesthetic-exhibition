@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title>永貞國小114跨領域美感教育成果展｜【美數．數美】幾何與比例的跨領域探索</title>
   <meta name="description" content="苗栗縣頭份市永貞國民小學 114 學年度教育部跨領域美感教育卓越領航計畫成果展，融合蒙德里安幾何、謝爾賓斯基碎形、卡典西德琉璃光影、蘆竹湳色紙版畫與SEL社會情緒學習。">
   
@@ -39,10 +39,12 @@
   <header class="navbar" id="navbar">
     <div class="nav-container">
       <a href="#hero" class="brand-wrapper">
-        <img src="assets/logo.png" alt="跨領域美感教育 Logo" class="brand-logo-img" onerror="this.style.display='none'">
+        <span class="brand-logo-wrap">
+          <img src="assets/logo.png" alt="跨領域美感教育 Logo" class="brand-logo-img" onerror="this.closest('.brand-logo-wrap').style.display='none'">
+        </span>
         <div class="brand-text-block">
           <div class="brand-title">
-            永貞國小成果展
+            <span class="brand-title-text">永貞國小成果展</span>
             <span class="brand-badge">114學年度</span>
           </div>
           <div class="brand-subtitle">教育部跨領域美感教育卓越領航計畫</div>
@@ -66,8 +68,8 @@
 
       <div class="nav-actions">
         <!-- 白天/黑夜模式切換 -->
-        <button class="icon-btn" id="theme-toggle" title="切換明亮/典藏深色展廳">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="icon-btn" id="theme-toggle" type="button" title="切換明亮/典藏深色展廳" aria-label="切換明亮或深色展廳模式" aria-pressed="false">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -78,17 +80,20 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
         </button>
         <!-- 氛圍音效按鈕 -->
-        <button class="icon-btn" id="sound-toggle" title="開啟/關閉琉璃風鈴環境氛圍音">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="icon-btn" id="sound-toggle" type="button" title="開啟/關閉琉璃風鈴環境氛圍音" aria-label="開啟或關閉環境氛圍音" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
           </svg>
         </button>
         <!-- 手機版漢堡選單按鈕 -->
-        <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" title="開啟導覽選單" aria-label="開啟導覽選單">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" type="button" title="開啟導覽選單" aria-label="開啟導覽選單" aria-controls="mobile-nav-drawer" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
       </div>
     </div>
@@ -96,12 +101,12 @@
 
   <!-- 手機版導航抽屜與遮罩 -->
   <div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>
-  <aside class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="手機端導覽抽屜">
-    <div>
+  <aside class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="行動端導覽抽屜" aria-hidden="true">
+    <div class="mobile-drawer-body">
       <div class="mobile-drawer-header">
         <span class="mobile-drawer-title">成果展導覽地圖</span>
-        <button class="icon-btn" id="mobile-drawer-close" title="關閉選單" aria-label="關閉選單">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <button class="icon-btn" id="mobile-drawer-close" type="button" title="關閉選單" aria-label="關閉選單">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
       <ul class="mobile-nav-list">
@@ -134,9 +139,9 @@
           <span class="hero-sub-pill">合作學校創課方案 4.2 版</span>
         </div>
 
-        <h1 class="hero-main-title">永貞國小114<br>跨領域美感教育成果展</h1>
+        <h1 class="hero-main-title"><span class="title-chunk">永貞國小114</span><br><span class="title-chunk">跨領域美感教育成果展</span></h1>
         <div class="hero-subtitle-block">
-          <span>【美數．數美】幾何與比例的跨領域探索</span>
+          <span class="subtitle-chunk">【美數．數美】</span><span class="subtitle-chunk">幾何與比例的跨領域探索</span>
         </div>
 
         <!-- 關鍵主題標籤組 -->
@@ -189,28 +194,31 @@
       <!-- 主視覺海報陳列卡 -->
       <div class="hero-poster-frame">
         <div class="poster-glass-card">
-          <div class="poster-inner-wrapper" id="hero-poster-trigger">
-            <img src="assets/images/poster/poster_preview.png" alt="永貞六甲多元跨域學習成果展海報" class="hero-poster-image">
+          <div class="poster-card-header">
             <div class="poster-curation-pill">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               展覽大會官方主視覺
             </div>
+            <span class="poster-header-hint">點擊放大鑑賞</span>
+          </div>
+          <div class="poster-inner-wrapper" id="hero-poster-trigger" role="button" tabindex="0" aria-label="點擊放大鑑賞展覽大會官方主視覺海報">
+            <img src="assets/images/poster/poster_preview.png" alt="永貞六甲多元跨域學習成果展海報" class="hero-poster-image">
             <div class="poster-zoom-hint">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
               點擊鑑賞 1400px 高解析原畫
             </div>
           </div>
           <div class="poster-caption">
             <div class="poster-speaker-info">
-              <div class="speaker-avatar">羅</div>
+              <div class="speaker-avatar" aria-hidden="true">羅</div>
               <div>
                 <strong>特邀專家說課指導</strong>
-                <div style="font-size: 0.74rem;">國立清華大學中文系 羅仕龍 教授</div>
+                <div class="poster-caption-sub">國立清華大學中文系 羅仕龍 教授</div>
               </div>
             </div>
-            <div style="text-align: right;">
-              <strong style="color: var(--text-gold);">2026.06.09</strong>
-              <div style="font-size: 0.74rem;">永貞活動中心盛大開展</div>
+            <div class="poster-date-info">
+              <strong class="poster-date-highlight">2026.06.09</strong>
+              <div class="poster-caption-sub">永貞活動中心盛大開展</div>
             </div>
           </div>
         </div>
@@ -372,37 +380,48 @@
     <!-- 藝廊搜尋與篩選控制面板 -->
     <div class="gallery-controls-card">
       <!-- 5 大策展焦點導航分頁 -->
-      <div class="gallery-master-tabs">
-        <button class="master-tab-btn active" data-hub="all">
-          <span>🏛️ 全部展品</span>
-        </button>
-        <button class="master-tab-btn" data-hub="spotlight">
-          <span>🌟 展覽焦點</span>
-        </button>
-        <button class="master-tab-btn" data-hub="geometry">
-          <span>🟥 幾何光影</span>
-        </button>
-        <button class="master-tab-btn" data-hub="heritage">
-          <span>🏮 在地拓印</span>
-        </button>
-        <button class="master-tab-btn" data-hub="explore">
-          <span>🎨 跨界探索</span>
-        </button>
+      <div class="gallery-tabs-scroll-wrap" id="gallery-tabs-wrap">
+        <div class="gallery-master-tabs" id="gallery-master-tabs" role="tablist" aria-label="策展主題分類">
+          <button class="master-tab-btn active" type="button" data-hub="all" role="tab" aria-selected="true">
+            <span>🏛️ 全部展品</span>
+          </button>
+          <button class="master-tab-btn" type="button" data-hub="spotlight" role="tab" aria-selected="false">
+            <span>🌟 展覽焦點</span>
+          </button>
+          <button class="master-tab-btn" type="button" data-hub="geometry" role="tab" aria-selected="false">
+            <span>🟥 幾何光影</span>
+          </button>
+          <button class="master-tab-btn" type="button" data-hub="heritage" role="tab" aria-selected="false">
+            <span>🏮 在地拓印</span>
+          </button>
+          <button class="master-tab-btn" type="button" data-hub="explore" role="tab" aria-selected="false">
+            <span>🎨 跨界探索</span>
+          </button>
+        </div>
       </div>
 
       <div class="search-and-view-row">
         <div class="gallery-search-box">
-          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="gallery-search-input" class="gallery-search-input" placeholder="搜尋展品名稱、單元關鍵字（如：窗花、夜燈、版畫、花束、蘆竹湳）...">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="gallery-search-input" class="gallery-search-input" placeholder="搜尋展品名稱、單元關鍵字（如：窗花、夜燈、版畫）..." aria-label="搜尋展品">
+          <button type="button" id="gallery-search-clear" class="search-clear-btn" aria-label="清除搜尋關鍵字" title="清除搜尋">×</button>
         </div>
-        <div style="font-size: 0.88rem; color: var(--text-secondary);" id="gallery-showing-counter">
-          顯示中：<strong style="color: var(--text-accent);" id="visible-count">0</strong> / 共 <span id="total-count">0</span> 件
+        <div class="gallery-showing-counter" id="gallery-showing-counter" aria-live="polite">
+          顯示中：<strong id="visible-count">0</strong> / 共 <span id="total-count">0</span> 件
         </div>
       </div>
 
       <!-- 細部單元分類標籤鈕 -->
-      <div class="gallery-filter-chips" id="gallery-filter-chips">
-        <!-- 由 JS 動態生成 -->
+      <div class="gallery-chips-section">
+        <div class="gallery-chips-header">
+          <span class="gallery-chips-label">單元篩選</span>
+          <button type="button" class="chips-expand-btn" id="chips-expand-btn" aria-expanded="false" aria-controls="gallery-filter-chips">展開全部分類</button>
+        </div>
+        <div class="gallery-chips-scroll-wrap" id="gallery-chips-wrap">
+          <div class="gallery-filter-chips" id="gallery-filter-chips">
+            <!-- 由 JS 動態生成 -->
+          </div>
+        </div>
       </div>
     </div>
 
@@ -641,7 +660,7 @@
     <div class="cinema-layout">
       <!-- 主影片播放視窗 -->
       <div class="video-screen-container">
-        <video id="main-video-player" class="main-video-player" controls preload="metadata" poster="assets/images/fb_reel_thumbnail.jpg">
+        <video id="main-video-player" class="main-video-player" controls playsinline preload="none" poster="assets/images/fb_reel_thumbnail.jpg">
           <source src="assets/videos/fb_reel_showcase_highlight.mp4" type="video/mp4">
           您的瀏覽器不支援 HTML5 影片播放。
         </video>
@@ -650,37 +669,38 @@
       <!-- 播放清單 -->
       <div class="video-playlist-container">
         <h4 class="playlist-title">精選動態紀錄片單</h4>
-        
-        <div class="playlist-item active" data-src="assets/videos/fb_reel_showcase_highlight.mp4" data-title="卓越領航計畫小發表 · 精彩花絮篇 (Reels)">
-          <div class="playlist-play-icon">▶</div>
+        <div class="playlist-items-grid">
+        <button type="button" class="playlist-item active" data-src="assets/videos/fb_reel_showcase_highlight.mp4" data-title="卓越領航計畫小發表 · 精彩花絮篇 (Reels)">
+          <div class="playlist-play-icon" aria-hidden="true">▶</div>
           <div class="playlist-info">
             <h5>卓越領航小發表 · 花絮篇 (Reels)</h5>
             <span>4.85 MB · 羅仕龍教授指導精華</span>
           </div>
-        </div>
+        </button>
 
-        <div class="playlist-item" data-src="assets/videos/tetrahedron_light_experiment.mp4" data-title="正四面體光影實驗實錄">
-          <div class="playlist-play-icon">▶</div>
+        <button type="button" class="playlist-item" data-src="assets/videos/tetrahedron_light_experiment.mp4" data-title="正四面體光影實驗實錄">
+          <div class="playlist-play-icon" aria-hidden="true">▶</div>
           <div class="playlist-info">
             <h5>正四面體光影實驗實錄</h5>
             <span>4.96 MB · 空間碎形投射</span>
           </div>
-        </div>
+        </button>
 
-        <div class="playlist-item" data-src="assets/videos/tfam_material_extensions.mp4" data-title="北美館《物質世界》前導觀展紀錄">
-          <div class="playlist-play-icon">▶</div>
+        <button type="button" class="playlist-item" data-src="assets/videos/tfam_material_extensions.mp4" data-title="北美館《物質世界》前導觀展紀錄">
+          <div class="playlist-play-icon" aria-hidden="true">▶</div>
           <div class="playlist-info">
             <h5>北美館《物質世界》前導觀展紀錄</h5>
             <span>9.80 MB · 走讀當代藝術</span>
           </div>
-        </div>
+        </button>
 
-        <div class="playlist-item" data-src="assets/videos/yongzhen_sdgs_learning.mp4" data-title="永貞六甲多元智能 x SDGs 成果紀錄">
-          <div class="playlist-play-icon">▶</div>
+        <button type="button" class="playlist-item" data-src="assets/videos/yongzhen_sdgs_learning.mp4" data-title="永貞六甲多元智能 x SDGs 成果紀錄">
+          <div class="playlist-play-icon" aria-hidden="true">▶</div>
           <div class="playlist-info">
             <h5>永貞六甲多元智能 x SDGs 成果紀錄</h5>
             <span>38.27 MB · 永續共創歷程</span>
           </div>
+        </button>
         </div>
       </div>
     </div>
@@ -835,19 +855,21 @@
     <div class="lightbox-top-bar">
       <div class="lightbox-counter" id="lightbox-counter">1 / 280</div>
       <div class="lightbox-actions">
-        <button class="icon-btn" id="lightbox-zoom-toggle" title="切換原始尺寸/視窗縮放" aria-label="切換原始尺寸/視窗縮放">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        <button class="icon-btn" id="lightbox-zoom-toggle" type="button" title="切換原始尺寸/視窗縮放" aria-label="切換放大或還原檢視" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
         </button>
-        <button class="icon-btn" id="lightbox-close-btn" title="關閉展品鑑賞 (ESC)" aria-label="關閉展品鑑賞">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <button class="icon-btn" id="lightbox-close-btn" type="button" title="關閉展品鑑賞 (ESC)" aria-label="關閉展品鑑賞">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
     </div>
 
     <div class="lightbox-content-viewport" id="lightbox-viewport">
-      <button class="lightbox-nav-btn lightbox-prev-btn" id="lightbox-prev" title="上一張作品 (←)" aria-label="上一張作品">‹</button>
-      <img src="" alt="" class="lightbox-main-img" id="lightbox-main-img">
-      <button class="lightbox-nav-btn lightbox-next-btn" id="lightbox-next" title="下一張作品 (→)" aria-label="下一張作品">›</button>
+      <button class="lightbox-nav-btn lightbox-prev-btn" id="lightbox-prev" type="button" title="上一張作品 (←)" aria-label="上一張作品">‹</button>
+      <div class="lightbox-img-stage" id="lightbox-img-stage">
+        <img src="" alt="" class="lightbox-main-img" id="lightbox-main-img">
+      </div>
+      <button class="lightbox-nav-btn lightbox-next-btn" id="lightbox-next" type="button" title="下一張作品 (→)" aria-label="下一張作品">›</button>
     </div>
 
     <div class="lightbox-bottom-info">
@@ -855,9 +877,9 @@
         <h3 class="lightbox-art-title" id="lightbox-art-title">展品標題</h3>
         <p class="lightbox-art-desc" id="lightbox-art-desc">作品簡介</p>
       </div>
-      <div>
-        <a href="" id="lightbox-download-link" download class="btn-secondary" style="padding: 0.55rem 1.1rem; font-size: 0.84rem;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <div class="lightbox-download-wrap">
+        <a href="" id="lightbox-download-link" download class="btn-secondary lightbox-download-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           原圖下載
         </a>
       </div>

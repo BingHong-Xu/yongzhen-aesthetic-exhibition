@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const BATCH_SIZE = 24;
   let currentLightboxIndex = -1;
   let isZoomed = false;
+  let areChipsExpanded = false;
 
   // 大分類聚合映射 (Master Hub Mapping)
   const masterHubMappings = {
@@ -39,9 +40,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // DOM 元素快取
   const galleryGrid = document.getElementById('gallery-grid');
+  const galleryTabsWrap = document.getElementById('gallery-tabs-wrap');
+  const galleryMasterTabsEl = document.getElementById('gallery-master-tabs');
   const masterTabs = document.querySelectorAll('.master-tab-btn');
+  const galleryChipsWrap = document.getElementById('gallery-chips-wrap');
   const filterChipsContainer = document.getElementById('gallery-filter-chips');
+  const chipsExpandBtn = document.getElementById('chips-expand-btn');
   const searchInput = document.getElementById('gallery-search-input');
+  const searchClearBtn = document.getElementById('gallery-search-clear');
   const visibleCountEl = document.getElementById('visible-count');
   const totalCountEl = document.getElementById('total-count');
   const remainingCountEl = document.getElementById('remaining-count');
@@ -81,17 +87,64 @@ document.addEventListener('DOMContentLoaded', async () => {
   let isSoundEnabled = false;
 
   // 2. 手機版導覽抽屜 (Mobile Nav Drawer Control)
+  function syncOverlayState() {
+    const hasOverlay = mobileNavDrawer.classList.contains('active') || lightboxModal.classList.contains('active');
+    document.body.style.overflow = hasOverlay ? 'hidden' : '';
+    document.body.classList.toggle('overlay-open', hasOverlay);
+  }
+
   function openMobileMenu() {
     mobileNavDrawer.classList.add('active');
+    mobileNavDrawer.setAttribute('aria-hidden', 'false');
     mobileNavBackdrop.classList.add('active');
-    document.body.style.overflow = 'hidden';
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'true');
+    syncOverlayState();
     playChime(587.33, 0.1);
   }
 
   function closeMobileMenu() {
     mobileNavDrawer.classList.remove('active');
+    mobileNavDrawer.setAttribute('aria-hidden', 'true');
     mobileNavBackdrop.classList.remove('active');
-    document.body.style.overflow = '';
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    syncOverlayState();
+  }
+
+  // 水平捲動漸層提示
+  function updateScrollFade(scroller, wrapper) {
+    if (!scroller || !wrapper) return;
+    const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+    wrapper.classList.toggle('can-scroll-left', scroller.scrollLeft > 4);
+    wrapper.classList.toggle('can-scroll-right', maxScroll > 4 && scroller.scrollLeft < maxScroll - 4);
+  }
+
+  if (galleryMasterTabsEl && galleryTabsWrap) {
+    galleryMasterTabsEl.addEventListener('scroll', () => updateScrollFade(galleryMasterTabsEl, galleryTabsWrap), { passive: true });
+  }
+  if (filterChipsContainer && galleryChipsWrap) {
+    filterChipsContainer.addEventListener('scroll', () => updateScrollFade(filterChipsContainer, galleryChipsWrap), { passive: true });
+  }
+  window.addEventListener('resize', () => {
+    updateScrollFade(galleryMasterTabsEl, galleryTabsWrap);
+    updateScrollFade(filterChipsContainer, galleryChipsWrap);
+  }, { passive: true });
+
+  if (chipsExpandBtn && filterChipsContainer) {
+    chipsExpandBtn.addEventListener('click', () => {
+      areChipsExpanded = !areChipsExpanded;
+      filterChipsContainer.classList.toggle('expanded', areChipsExpanded);
+      if (galleryChipsWrap) galleryChipsWrap.classList.toggle('expanded', areChipsExpanded);
+      chipsExpandBtn.setAttribute('aria-expanded', String(areChipsExpanded));
+      updateChipsToggleLabel();
+      updateScrollFade(filterChipsContainer, galleryChipsWrap);
+    });
+  }
+
+  function updateChipsToggleLabel() {
+    if (!chipsExpandBtn || !filterChipsContainer) return;
+    const chipCount = filterChipsContainer.querySelectorAll('.filter-chip').length;
+    chipsExpandBtn.style.display = chipCount <= 4 ? 'none' : '';
+    chipsExpandBtn.textContent = areChipsExpanded ? '收合分類' : `展開全部分類 (${chipCount})`;
   }
 
   if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileMenu);
@@ -107,7 +160,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 3. 閱讀進度條與回到頂部監聽
   window.addEventListener('scroll', () => {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrolled = (window.scrollY / docHeight) * 100;
+    const scrolled = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
     if (scrollProgressBar) {
       scrollProgressBar.style.width = `${Math.min(100, Math.max(0, scrolled))}%`;
     }
@@ -122,6 +175,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 導航列高斯模糊強化
     const navbar = document.getElementById('navbar');
+    const navOffset = navbar ? navbar.offsetHeight + 48 : 140;
     if (navbar) {
       if (window.scrollY > 40) {
         navbar.style.background = 'var(--bg-glass-strong)';
@@ -137,7 +191,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const navLinks = document.querySelectorAll('.nav-link-item, .mobile-nav-link');
     let currentId = '';
     sections.forEach(sec => {
-      const top = sec.offsetTop - 140;
+      const top = sec.offsetTop - navOffset;
       if (window.scrollY >= top) {
         currentId = sec.getAttribute('id');
       }
@@ -202,6 +256,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (count === 0 && cat.id !== 'all') return;
 
       const chip = document.createElement('button');
+      chip.type = 'button';
       chip.className = `filter-chip ${cat.id === currentFilter ? 'active' : ''}`;
       chip.dataset.category = cat.id;
       chip.innerHTML = `
@@ -213,21 +268,37 @@ document.addEventListener('DOMContentLoaded', async () => {
         currentFilter = cat.id;
         document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
+        if (!areChipsExpanded && filterChipsContainer.scrollWidth > filterChipsContainer.clientWidth) {
+          chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
         playChime(440, 0.1);
         applyFiltersAndRender(true);
       });
 
       filterChipsContainer.appendChild(chip);
     });
+
+    updateChipsToggleLabel();
+    requestAnimationFrame(() => {
+      updateScrollFade(galleryMasterTabsEl, galleryTabsWrap);
+      updateScrollFade(filterChipsContainer, galleryChipsWrap);
+    });
   }
 
   // 大分類切換事件
   masterTabs.forEach(tab => {
     tab.addEventListener('click', () => {
-      masterTabs.forEach(t => t.classList.remove('active'));
+      masterTabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
       tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
       currentMasterHub = tab.dataset.hub;
       currentFilter = 'all';
+      if (galleryMasterTabsEl && galleryMasterTabsEl.scrollWidth > galleryMasterTabsEl.clientWidth) {
+        tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
       renderSubCategoryChips();
       playChime(523.25, 0.12);
       applyFiltersAndRender(true);
@@ -268,6 +339,38 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 6. 分批渲染展品
   function renderNextBatch() {
+    if (filteredWorks.length === 0) {
+      visibleCountEl.textContent = 0;
+      remainingCountEl.textContent = 0;
+      loadMoreContainer.style.display = 'none';
+      galleryGrid.innerHTML = `
+        <div class="gallery-empty-state">
+          <div class="empty-icon" aria-hidden="true">🔍</div>
+          <p class="empty-title">找不到符合「${searchQuery.trim().replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}」的展品</p>
+          <p class="empty-desc">建議嘗試較短的關鍵字（如：窗花、夜燈、版畫、花束）或重設篩選條件。</p>
+          <button type="button" class="btn-secondary empty-reset-btn" id="empty-reset-btn">顯示全部展品</button>
+        </div>
+      `;
+      const resetBtn = document.getElementById('empty-reset-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          searchQuery = '';
+          searchInput.value = '';
+          if (searchClearBtn) searchClearBtn.classList.remove('visible');
+          currentMasterHub = 'all';
+          currentFilter = 'all';
+          masterTabs.forEach(t => {
+            const isAll = t.dataset.hub === 'all';
+            t.classList.toggle('active', isAll);
+            t.setAttribute('aria-selected', String(isAll));
+          });
+          renderSubCategoryChips();
+          applyFiltersAndRender(true);
+        });
+      }
+      return;
+    }
+
     const start = displayedCount;
     const end = Math.min(displayedCount + BATCH_SIZE, filteredWorks.length);
     const batch = filteredWorks.slice(start, end);
@@ -277,14 +380,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       const card = document.createElement('div');
       card.className = 'art-card';
       card.dataset.index = globalIndex;
+      card.dataset.category = work.categoryId || '';
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-label', `${work.videoRelPath ? '播放影音' : '放大鑑賞'}：${work.title}`);
 
       card.innerHTML = `
         <div class="art-image-holder">
           <span class="art-tag-badge">${work.categoryTag}</span>
-          <img src="${work.relPath}" alt="${work.title}" class="art-thumbnail" loading="lazy">
-          ${work.videoRelPath ? '<div class="art-video-badge" style="position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,0.78); color:#fff; border-radius:20px; padding:3px 10px; font-size:0.75rem; display:flex; align-items:center; gap:5px; z-index:2; border:1px solid rgba(255,255,255,0.2);">▶ 精彩動態影音</div>' : ''}
-          <div class="art-hover-overlay">
-            <div class="art-zoom-btn" title="${work.videoRelPath ? '觀看精彩影音' : '鑑賞作品'}">
+          <img src="${work.relPath}" alt="${work.title}" class="art-thumbnail" loading="lazy" decoding="async">
+          ${work.videoRelPath ? '<div class="art-video-badge">▶ 精彩動態影音</div>' : ''}
+          <div class="art-hover-overlay" aria-hidden="true">
+            <div class="art-zoom-btn">
               ${work.videoRelPath ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>'}
             </div>
           </div>
@@ -295,7 +402,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `;
 
-      card.addEventListener('click', () => {
+      const holder = card.querySelector('.art-image-holder');
+      const thumbImg = card.querySelector('.art-thumbnail');
+      const checkPortrait = () => {
+        if (thumbImg && holder && thumbImg.naturalWidth > 0 && thumbImg.naturalHeight / thumbImg.naturalWidth > 1.05) {
+          holder.classList.add('is-portrait');
+        }
+      };
+      if (thumbImg) {
+        if (thumbImg.complete) checkPortrait();
+        else thumbImg.addEventListener('load', checkPortrait, { once: true });
+      }
+
+      const activateCard = () => {
         if (work.videoRelPath) {
           const cinema = document.getElementById('cinema');
           if (cinema) {
@@ -311,6 +430,14 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         }
         openLightbox(globalIndex);
+      };
+
+      card.addEventListener('click', activateCard);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateCard();
+        }
       });
 
       galleryGrid.appendChild(card);
@@ -340,21 +467,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     lightboxDesc.textContent = `${work.categoryName} · ${work.description}`;
     lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${filteredWorks.length}`;
     lightboxDownloadLink.href = work.relPath;
-    lightboxDownloadLink.setAttribute('download', `${work.title}.png`);
+    const ext = (work.relPath && work.relPath.includes('.')) ? work.relPath.split('.').pop().split('?')[0] : 'png';
+    lightboxDownloadLink.setAttribute('download', `${work.title}.${ext}`);
 
     isZoomed = false;
-    lightboxMainImg.style.transform = 'scale(1)';
+    lightboxViewport.classList.remove('is-zoomed');
+    lightboxMainImg.style.cursor = 'zoom-in';
+    lightboxZoomToggle.setAttribute('aria-pressed', 'false');
+    lightboxZoomToggle.classList.remove('active');
 
     lightboxModal.classList.add('active');
     lightboxModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    syncOverlayState();
     playChime(523.25, 0.12);
   }
 
   function closeLightbox() {
     lightboxModal.classList.remove('active');
     lightboxModal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    isZoomed = false;
+    lightboxViewport.classList.remove('is-zoomed');
+    lightboxZoomToggle.setAttribute('aria-pressed', 'false');
+    lightboxZoomToggle.classList.remove('active');
+    syncOverlayState();
   }
 
   function nextLightbox() {
@@ -379,17 +514,32 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   lightboxZoomToggle.addEventListener('click', () => {
     isZoomed = !isZoomed;
-    lightboxMainImg.style.transform = isZoomed ? 'scale(1.6)' : 'scale(1)';
+    lightboxViewport.classList.toggle('is-zoomed', isZoomed);
     lightboxMainImg.style.cursor = isZoomed ? 'zoom-out' : 'zoom-in';
+    lightboxZoomToggle.setAttribute('aria-pressed', String(isZoomed));
+    lightboxZoomToggle.classList.toggle('active', isZoomed);
+  });
+
+  lightboxMainImg.addEventListener('click', (e) => {
+    e.stopPropagation();
+    isZoomed = !isZoomed;
+    lightboxViewport.classList.toggle('is-zoomed', isZoomed);
+    lightboxMainImg.style.cursor = isZoomed ? 'zoom-out' : 'zoom-in';
+    lightboxZoomToggle.setAttribute('aria-pressed', String(isZoomed));
+    lightboxZoomToggle.classList.toggle('active', isZoomed);
   });
 
   lightboxModal.addEventListener('click', (e) => {
-    if (e.target === lightboxModal || e.target.id === 'lightbox-viewport') {
+    if (e.target === lightboxModal || e.target.id === 'lightbox-viewport' || e.target.id === 'lightbox-img-stage') {
       closeLightbox();
     }
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileNavDrawer.classList.contains('active')) {
+      closeMobileMenu();
+      return;
+    }
     if (!lightboxModal.classList.contains('active')) return;
     if (e.key === 'Escape') closeLightbox();
     if (e.key === 'ArrowRight') nextLightbox();
@@ -402,11 +552,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (lightboxViewport) {
     lightboxViewport.addEventListener('touchstart', (e) => {
+      if (isZoomed) return;
       touchStartX = e.changedTouches[0].screenX;
       touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
 
     lightboxViewport.addEventListener('touchend', (e) => {
+      if (isZoomed) return;
       const touchEndX = e.changedTouches[0].screenX;
       const touchEndY = e.changedTouches[0].screenY;
       const diffX = touchEndX - touchStartX;
@@ -425,21 +577,56 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Hero 海報點擊直達燈箱
   const heroPosterTrigger = document.getElementById('hero-poster-trigger');
   if (heroPosterTrigger) {
-    heroPosterTrigger.addEventListener('click', () => {
+    const openPoster = () => {
       const posterIdx = filteredWorks.findIndex(w => w.categoryId === 'poster');
       if (posterIdx !== -1) {
         openLightbox(posterIdx);
       } else {
-        openLightbox(0);
+        const globalPosterIdx = allWorks.findIndex(w => w.categoryId === 'poster');
+        if (globalPosterIdx !== -1) {
+          currentMasterHub = 'all';
+          currentFilter = 'all';
+          searchQuery = '';
+          searchInput.value = '';
+          if (searchClearBtn) searchClearBtn.classList.remove('visible');
+          masterTabs.forEach(t => {
+            const isAll = t.dataset.hub === 'all';
+            t.classList.toggle('active', isAll);
+            t.setAttribute('aria-selected', String(isAll));
+          });
+          renderSubCategoryChips();
+          applyFiltersAndRender(true);
+          openLightbox(globalPosterIdx);
+        } else {
+          openLightbox(0);
+        }
+      }
+    };
+    heroPosterTrigger.addEventListener('click', openPoster);
+    heroPosterTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openPoster();
       }
     });
   }
 
-  // 8. 搜尋框即時過濾
+  // 8. 搜尋框即時過濾與清除鈕
   searchInput.addEventListener('input', (e) => {
     searchQuery = e.target.value;
+    if (searchClearBtn) searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
     applyFiltersAndRender(true);
   });
+
+  if (searchClearBtn) {
+    searchClearBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      searchClearBtn.classList.remove('visible');
+      searchInput.focus();
+      applyFiltersAndRender(true);
+    });
+  }
 
   // 載入更多按鈕
   btnLoadMore.addEventListener('click', () => {
@@ -460,16 +647,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // 10. 亮暗主題切換
+  function syncThemeAria() {
+    const isLight = document.body.classList.contains('light-theme');
+    themeToggle.setAttribute('aria-pressed', String(isLight));
+    themeToggle.setAttribute('title', isLight ? '切換至典藏深色展廳' : '切換至明亮展廳');
+  }
+
   themeToggle.addEventListener('click', () => {
     document.body.classList.toggle('light-theme');
     const isLight = document.body.classList.contains('light-theme');
     localStorage.setItem('theme_preference', isLight ? 'light' : 'dark');
+    syncThemeAria();
     playChime(isLight ? 783.99 : 329.63, 0.15);
   });
 
   if (localStorage.getItem('theme_preference') === 'light') {
     document.body.classList.add('light-theme');
   }
+  syncThemeAria();
 
   // 11. 琉璃風鈴環境氛圍音 (Web Audio API)
   function initAudio() {
@@ -505,6 +700,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   soundToggle.addEventListener('click', () => {
     isSoundEnabled = !isSoundEnabled;
+    soundToggle.setAttribute('aria-pressed', String(isSoundEnabled));
     soundToggle.style.color = isSoundEnabled ? 'var(--color-mondrian-yellow)' : '';
     soundToggle.style.borderColor = isSoundEnabled ? 'var(--color-mondrian-yellow)' : '';
     if (isSoundEnabled) {
