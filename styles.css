@@ -37,9 +37,11 @@
   /* 文字階層 */
   --text-main: #f8fafc;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #94a3b8;
   --text-accent: #38bdf8;
   --text-gold: #fbbf24;
+
+  color-scheme: dark;
 
   /* 幾何邊框與光澤線 */
   --border-subtle: rgba(255, 255, 255, 0.08);
@@ -75,9 +77,10 @@ body.light-theme {
   --bg-glass-strong: rgba(255, 255, 255, 0.98);
   --text-main: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #475569;
   --text-accent: #0369a1;
   --text-gold: #b45309;
+  color-scheme: light;
   --border-subtle: rgba(15, 23, 42, 0.09);
   --border-medium: rgba(15, 23, 42, 0.16);
   --border-accent: rgba(2, 132, 199, 0.4);
@@ -112,11 +115,21 @@ body {
   overflow-x: clip;
   width: 100%;
   position: relative;
-  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+body.theme-switching,
+body.theme-switching *,
+body.theme-switching *::before,
+body.theme-switching *::after {
+  transition: none !important;
 }
 
 section[id] {
   scroll-margin-top: 84px;
+}
+
+.section-compact-top {
+  padding-top: 1.5rem;
 }
 
 /* 頂部閱讀進度條 */
@@ -150,10 +163,7 @@ section[id] {
 /* 背景氛圍琉璃光網 */
 .ambient-glow-layer {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
@@ -244,6 +254,7 @@ section[id] {
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  min-height: 44px;
   text-decoration: none;
   color: inherit;
   min-width: 0;
@@ -555,11 +566,10 @@ body.light-theme .mobile-nav-link.active {
    ========================================================================== */
 .hero-section {
   position: relative;
-  min-height: 92vh;
-  min-height: 92svh;
+  min-height: min(92svh, 860px);
   display: flex;
   align-items: center;
-  padding: clamp(5.8rem, 11vh, 8.2rem) max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right)) clamp(3rem, 6vh, 5rem) max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left));
+  padding: clamp(5.3rem, 9.5vh, 7.6rem) max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right)) clamp(2rem, 4.5vh, 4.2rem) max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left));
   max-width: 1380px;
   margin: 0 auto;
   z-index: 1;
@@ -624,11 +634,11 @@ body.light-theme .hero-sub-pill {
 
 .hero-main-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.55rem, 5.4vw, 3.5rem);
-  line-height: 1.24;
+  font-size: clamp(1.55rem, 4.8vw, 3.35rem);
+  line-height: 1.22;
   font-weight: 900;
   letter-spacing: -0.01em;
-  margin-bottom: 1.1rem;
+  margin-bottom: 0.9rem;
   background: linear-gradient(135deg, #ffffff 25%, #f1f5f9 65%, #bae6fd 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -684,18 +694,19 @@ body.light-theme .theme-keyword-badge {
 }
 
 .hero-description {
-  font-size: clamp(0.95rem, 1.8vw, 1.05rem);
+  font-size: clamp(0.95rem, 1.8vw, 1.03rem);
   color: var(--text-secondary);
-  line-height: 1.82;
-  margin-bottom: 1.9rem;
+  line-height: 1.75;
+  margin-bottom: 1.45rem;
   max-width: 630px;
+  text-wrap: pretty;
 }
 
 .hero-actions-group {
   display: flex;
   gap: 0.9rem;
   flex-wrap: wrap;
-  margin-bottom: 2.2rem;
+  margin-bottom: 1.55rem;
 }
 
 .btn-primary {
@@ -1020,6 +1031,7 @@ body.light-theme .btn-secondary:hover {
   font-size: clamp(0.95rem, 1.8vw, 1.05rem);
   color: var(--text-secondary);
   line-height: 1.8;
+  text-wrap: balance;
 }
 
 /* 策展引言宣言框 (Curatorial Manifesto) */
@@ -1297,38 +1309,22 @@ body.light-theme .step-num {
   position: relative;
 }
 
-.gallery-tabs-scroll-wrap::before,
-.gallery-tabs-scroll-wrap::after,
-.gallery-chips-scroll-wrap::before,
-.gallery-chips-scroll-wrap::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 34px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-  z-index: 2;
+.gallery-tabs-scroll-wrap.can-scroll-right .gallery-master-tabs,
+.gallery-chips-scroll-wrap:not(.expanded).can-scroll-right .gallery-filter-chips {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
 }
 
-.gallery-tabs-scroll-wrap::before,
-.gallery-chips-scroll-wrap::before {
-  left: 0;
-  background: linear-gradient(to right, var(--bg-secondary), transparent);
+.gallery-tabs-scroll-wrap.can-scroll-left .gallery-master-tabs,
+.gallery-chips-scroll-wrap:not(.expanded).can-scroll-left .gallery-filter-chips {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 100%);
 }
 
-.gallery-tabs-scroll-wrap::after,
-.gallery-chips-scroll-wrap::after {
-  right: 0;
-  background: linear-gradient(to left, var(--bg-secondary), transparent);
-}
-
-.gallery-tabs-scroll-wrap.can-scroll-left::before,
-.gallery-tabs-scroll-wrap.can-scroll-right::after,
-.gallery-chips-scroll-wrap:not(.expanded).can-scroll-left::before,
-.gallery-chips-scroll-wrap:not(.expanded).can-scroll-right::after {
-  opacity: 1;
+.gallery-tabs-scroll-wrap.can-scroll-left.can-scroll-right .gallery-master-tabs,
+.gallery-chips-scroll-wrap:not(.expanded).can-scroll-left.can-scroll-right .gallery-filter-chips {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 calc(100% - 36px), transparent 100%);
 }
 
 .gallery-master-tabs {
@@ -1653,23 +1649,24 @@ body.light-theme .art-image-holder.is-portrait .art-thumbnail {
 }
 
 .art-tag-badge {
-  position: absolute;
-  top: 0.65rem;
-  left: 0.65rem;
-  max-width: calc(100% - 1.3rem);
-  background: rgba(10, 14, 23, 0.88);
-  backdrop-filter: blur(8px);
-  color: #38bdf8;
+  align-self: flex-start;
+  max-width: 100%;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--text-accent);
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.24rem 0.62rem;
+  padding: 0.2rem 0.58rem;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  z-index: 2;
+  border: 1px solid rgba(56, 189, 248, 0.28);
   letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+body.light-theme .art-tag-badge {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.24);
 }
 
 .art-video-badge {
@@ -2020,6 +2017,14 @@ body.light-theme .quote-emotion-tag {
   background: #000;
   aspect-ratio: 16 / 9;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-screen-container.is-portrait-video {
+  aspect-ratio: auto;
+  height: min(68svh, 520px);
 }
 
 .main-video-player {
@@ -2505,44 +2510,153 @@ body.light-theme .lightbox-top-bar .icon-btn.active {
   transform: scale(1.06);
 }
 
-.lightbox-bottom-info {
-  padding: 0.9rem max(clamp(1rem, 3vw, 2.2rem), env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(clamp(1rem, 3vw, 2.2rem), env(safe-area-inset-left));
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(10, 15, 28, 0.96);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem 1.5rem;
-  max-height: 28dvh;
-  overflow-y: auto;
-  flex-shrink: 0;
+.timeline-node-crimson .timeline-dot {
+  background: #e63946;
+  border-color: var(--bg-primary);
+}
+.timeline-node-crimson .timeline-bubble {
+  border-left: 4px solid #e63946;
+}
+.timeline-node-crimson .timeline-date-tag {
+  background: rgba(230, 57, 70, 0.16);
+  color: #ff858d;
+}
+body.light-theme .timeline-node-crimson .timeline-date-tag {
+  background: rgba(230, 57, 70, 0.1);
+  color: #b91c2c;
 }
 
-.lightbox-title-area {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-  flex: 1;
+.timeline-node-facebook .timeline-dot {
+  background: #3b82f6;
+  border-color: var(--bg-primary);
+}
+.timeline-node-facebook .timeline-bubble {
+  border-left: 4px solid #3b82f6;
+}
+.timeline-node-facebook .timeline-date-tag {
+  background: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+}
+body.light-theme .timeline-node-facebook .timeline-date-tag {
+  background: rgba(24, 119, 242, 0.1);
+  color: #1d4ed8;
+}
+
+.timeline-node-ocean .timeline-dot {
+  background: #38bdf8;
+  border-color: var(--bg-primary);
+}
+.timeline-node-ocean .timeline-bubble {
+  border-left: 4px solid #38bdf8;
+}
+.timeline-node-ocean .timeline-date-tag {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+body.light-theme .timeline-node-ocean .timeline-date-tag {
+  background: rgba(0, 119, 182, 0.1);
+  color: #0369a1;
+}
+
+.audit-header {
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+}
+.audit-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.8vw, 1.55rem);
+  margin-bottom: 0.6rem;
+  color: #10b981;
+}
+body.light-theme .audit-heading {
+  color: #047857;
+}
+.audit-subdesc {
+  font-size: clamp(0.9rem, 1.6vw, 0.96rem);
+  color: var(--text-secondary);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.footer-intro {
+  margin-bottom: 1.05rem;
+}
+.footer-program-meta {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+.pillar-body,
+.timeline-text,
+.reflection-body,
+.playlist-info h5 {
+  text-wrap: pretty;
+}
+
+.lightbox-bottom-info {
+  padding: 0.8rem max(clamp(0.9rem, 3vw, 2.2rem), env(safe-area-inset-right)) max(0.85rem, env(safe-area-inset-bottom)) max(clamp(0.9rem, 3vw, 2.2rem), env(safe-area-inset-left));
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 15, 28, 0.96);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  flex-shrink: 0;
+  overscroll-behavior: contain;
+}
+
+.lightbox-info-head {
+  display: contents;
 }
 
 .lightbox-art-title {
+  grid-column: 1;
+  grid-row: 1;
   font-family: var(--font-serif);
-  font-size: clamp(1.02rem, 2.2vw, 1.3rem);
+  font-size: clamp(1rem, 2.2vw, 1.28rem);
   color: #ffffff;
   font-weight: 700;
   line-height: 1.35;
   overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .lightbox-art-desc {
+  grid-column: 1;
+  grid-row: 2;
   font-size: clamp(0.875rem, 1.6vw, 0.94rem);
   color: #cbd5e1;
-  line-height: 1.55;
+  line-height: 1.5;
+  max-height: 5.2em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lightbox-download-wrap {
+  grid-column: 2;
+  grid-row: 1 / 3;
   flex-shrink: 0;
+}
+
+.download-label-short {
+  display: none;
+}
+
+.lightbox-main-img {
+  transition: opacity 0.2s ease;
+}
+
+.lightbox-main-img.is-loading {
+  opacity: 0.35;
+}
+
+.mobile-nav-drawer,
+.mobile-nav-list,
+.lightbox-img-stage {
+  overscroll-behavior: contain;
 }
 
 .lightbox-download-btn,
@@ -2647,17 +2761,41 @@ body.light-theme .lightbox-modal .lightbox-download-btn:hover {
   }
 }
 
-/* 4. 較窄平板 (<= 959px) */
+/* 4. 較窄平板 (<= 959px)：統一單欄水平排布避免 2+1 孤兒寬卡 */
 @media (max-width: 959px) {
   .pillars-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
-  }
-  .pillars-grid .pillar-card:last-child {
-    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
   }
   .audit-metrics-row {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 959px) {
+  .pillar-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: 1.35rem;
+    align-items: start;
+    padding: 1.6rem 1.8rem;
+  }
+  .pillar-icon-box {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    margin-bottom: 0;
+  }
+  .pillar-title {
+    grid-column: 2;
+    margin-bottom: 0.45rem;
+  }
+  .pillar-body {
+    grid-column: 2;
+    margin-bottom: 0.9rem;
+  }
+  .pillar-tags-list {
+    grid-column: 2;
   }
 }
 
@@ -2706,39 +2844,23 @@ body.light-theme .lightbox-modal .lightbox-download-btn:hover {
     gap: 1rem;
   }
   .lightbox-bottom-info {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
+    gap: 0.3rem 0.9rem;
+    padding: 0.7rem max(0.95rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.95rem, env(safe-area-inset-left));
   }
-  .lightbox-download-wrap {
-    width: 100%;
-  }
-  .lightbox-download-btn {
-    width: 100%;
+}
+
+/* 6. 分頁橫滑與單欄卡片斷點 (<= 720px / <= 719px) */
+@media (max-width: 720px) {
+  .gallery-master-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.85rem;
   }
 }
 
 @media (max-width: 719px) {
   .reflections-grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 699px) {
-  .pillars-grid {
-    grid-template-columns: 1fr;
-  }
-  .pillars-grid .pillar-card:last-child {
-    grid-column: auto;
-  }
-}
-
-/* 6. 分頁橫滑與燈箱底部按鈕排列 (<= 720px / <= 640px) */
-@media (max-width: 720px) {
-  .gallery-master-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 0.85rem;
   }
 }
 
@@ -2753,14 +2875,17 @@ body.light-theme .lightbox-modal .lightbox-download-btn:hover {
   .footer-grid .footer-col:first-child {
     grid-column: auto;
   }
+  .lightbox-top-bar {
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.85rem, env(safe-area-inset-right)) 0.5rem max(0.85rem, env(safe-area-inset-left));
+  }
   .lightbox-content-viewport {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: minmax(0, 1fr) auto;
     align-items: center;
     justify-items: center;
-    gap: 0.65rem 2.25rem;
-    padding: 0.65rem 0.75rem;
+    gap: 0.5rem 2rem;
+    padding: 0.55rem 0.75rem;
   }
   .lightbox-img-stage {
     grid-column: 1 / -1;
@@ -2793,6 +2918,47 @@ body.light-theme .lightbox-modal .lightbox-download-btn:hover {
     height: 48px;
     font-size: 1.5rem;
     background: rgba(255, 255, 255, 0.14);
+  }
+  .lightbox-bottom-info {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 0.65rem max(0.85rem, env(safe-area-inset-right)) max(0.7rem, env(safe-area-inset-bottom)) max(0.85rem, env(safe-area-inset-left));
+  }
+  .lightbox-info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+  .lightbox-art-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.98rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .download-label-full {
+    display: none;
+  }
+  .download-label-short {
+    display: inline;
+  }
+  .lightbox-download-btn,
+  body.light-theme .lightbox-modal .lightbox-download-btn {
+    padding: 0.5rem 0.85rem;
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 0.85rem;
+  }
+  .lightbox-art-desc {
+    max-height: 4.5em;
+    font-size: 0.875rem;
+    line-height: 1.48;
   }
 }
 
@@ -2875,6 +3041,30 @@ body.light-theme .lightbox-modal .lightbox-download-btn:hover {
   .team-list li strong {
     text-align: left;
   }
+  .audit-report-card {
+    padding: 1.25rem 0.95rem;
+  }
+  .audit-metric-box {
+    padding: 1rem 0.95rem;
+    gap: 0.75rem;
+  }
+  .audit-check-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 1.05rem;
+  }
+  .footer-section {
+    padding-bottom: max(6.25rem, calc(5.25rem + env(safe-area-inset-bottom)));
+  }
+  .back-to-top-btn {
+    width: 44px;
+    height: 44px;
+    bottom: max(0.85rem, env(safe-area-inset-bottom));
+    right: max(0.85rem, env(safe-area-inset-right));
+  }
+  .playlist-info h5 {
+    font-size: 0.875rem;
+  }
 }
 
 /* 10. 極窄螢幕防溢出保護 (<= 360px，如 320px iPhone SE) */
@@ -2917,37 +3107,118 @@ body.light-theme .lightbox-modal .lightbox-download-btn:hover {
   }
 }
 
-/* 11. 橫向手機短螢幕最佳化 (Landscape Phones, max-height: 500px) */
-@media (max-height: 500px) {
+/* 11. 短螢幕直向手機抽屜最佳化 (如 320×568：9 個連結免捲動一次可見) */
+@media (max-height: 620px) {
   .mobile-nav-drawer {
-    padding: 0.85rem 1.15rem;
-    gap: 0.45rem;
+    padding: max(0.85rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.85rem, env(safe-area-inset-bottom)) 1rem;
+    gap: 0.4rem;
   }
   .mobile-drawer-header {
-    margin-bottom: 0.55rem;
-    padding-bottom: 0.55rem;
+    margin-bottom: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+  .mobile-nav-list {
+    gap: 0.12rem;
   }
   .mobile-nav-link {
-    padding: 0.48rem 0.75rem;
-    font-size: 0.9rem;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.92rem;
     min-height: 44px;
   }
   .mobile-drawer-footer {
-    padding-top: 0.5rem;
+    padding-top: 0.45rem;
     font-size: 0.75rem;
+    line-height: 1.4;
   }
+}
+
+/* 12. 筆電短高螢幕 (如 1280×720)：讓首屏 4 項 KPI 數據完整呈現於首屏內 */
+@media (min-width: 1025px) and (max-height: 760px) {
+  .hero-section {
+    padding-top: 5.2rem;
+    padding-bottom: 1.6rem;
+    min-height: auto;
+  }
+  .hero-header-tags {
+    margin-bottom: 0.7rem;
+  }
+  .hero-main-title {
+    font-size: clamp(2.2rem, 4vw, 2.85rem);
+    margin-bottom: 0.55rem;
+  }
+  .hero-subtitle-block {
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+  }
+  .hero-theme-tags-row {
+    margin-bottom: 0.8rem;
+  }
+  .hero-description {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .hero-actions-group {
+    margin-bottom: 1.1rem;
+  }
+  .hero-metrics-bar {
+    padding: 0.85rem 1.2rem;
+  }
+  .hero-poster-frame {
+    max-width: 350px;
+  }
+}
+
+/* 13. 橫向手機短螢幕最佳化 (Landscape Phones, max-height: 500px) */
+@media (max-height: 500px) {
   .lightbox-top-bar {
-    padding: 0.45rem 1rem;
+    padding: 0.38rem max(0.9rem, env(safe-area-inset-right)) 0.38rem max(0.9rem, env(safe-area-inset-left));
   }
   .lightbox-bottom-info {
-    padding: 0.55rem 1rem 0.65rem;
-    max-height: 24dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 0.1rem 1rem;
+    padding: 0.45rem max(1rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  }
+  .lightbox-info-head {
+    display: contents;
+  }
+  .lightbox-art-title {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 0.96rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lightbox-art-desc {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    max-height: 2.7em;
+    overflow-y: auto;
+  }
+  .lightbox-download-wrap {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .lightbox-download-btn,
+  body.light-theme .lightbox-modal .lightbox-download-btn {
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
   }
 }
 
 @media (max-height: 500px) and (min-width: 641px) {
   .lightbox-main-img {
     max-height: 100%;
+  }
+  .lightbox-content-viewport {
+    padding: 0.4rem 0.85rem;
   }
 }
 
@@ -2960,5 +3231,50 @@ body.light-theme .lightbox-modal .lightbox-download-btn:hover {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.35rem 0.5rem;
     align-content: start;
+  }
+  .cinema-layout {
+    grid-template-columns: 1.25fr 0.95fr;
+    align-items: start;
+    gap: 0.9rem;
+    padding: 0.95rem;
+  }
+  .video-screen-container.is-portrait-video {
+    height: min(74svh, 290px);
+  }
+  .playlist-items-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .playlist-item {
+    min-height: 46px;
+    padding: 0.5rem 0.65rem;
+    gap: 0.55rem;
+  }
+  .playlist-play-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 0.78rem;
+  }
+  .playlist-info h5 {
+    font-size: 0.85rem;
+    margin-bottom: 0.1rem;
+  }
+  .playlist-info span {
+    font-size: 0.75rem;
+  }
+}
+
+/* 14. 偏好減少動態效果 (Accessibility: prefers-reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ambient-orb {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

@@ -93,13 +93,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.body.classList.toggle('overlay-open', hasOverlay);
   }
 
+  let lastFocusedTrigger = null;
+
   function openMobileMenu() {
+    lastFocusedTrigger = document.activeElement;
     mobileNavDrawer.classList.add('active');
     mobileNavDrawer.setAttribute('aria-hidden', 'false');
     mobileNavBackdrop.classList.add('active');
     if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'true');
     syncOverlayState();
     playChime(587.33, 0.1);
+    if (mobileDrawerClose) mobileDrawerClose.focus({ preventScroll: true });
   }
 
   function closeMobileMenu() {
@@ -108,6 +112,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     mobileNavBackdrop.classList.remove('active');
     if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
     syncOverlayState();
+    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function' && lastFocusedTrigger === mobileMenuBtn) {
+      lastFocusedTrigger.focus({ preventScroll: true });
+      lastFocusedTrigger = null;
+    }
   }
 
   // 水平捲動漸層提示
@@ -387,7 +395,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       card.innerHTML = `
         <div class="art-image-holder">
-          <span class="art-tag-badge">${work.categoryTag}</span>
           <img src="${work.relPath}" alt="${work.title}" class="art-thumbnail" loading="lazy" decoding="async">
           ${work.videoRelPath ? '<div class="art-video-badge">▶ 精彩動態影音</div>' : ''}
           <div class="art-hover-overlay" aria-hidden="true">
@@ -397,6 +404,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
         <div class="art-info-footer">
+          <span class="art-tag-badge">${work.categoryTag}</span>
           <h4 class="art-title" title="${work.title}">${work.title}</h4>
           <p class="art-desc">${work.description}</p>
         </div>
@@ -458,10 +466,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 7. 燈箱模態窗功能 (Lightbox with Touch Gestures)
   function openLightbox(index) {
     if (index < 0 || index >= filteredWorks.length) return;
+    if (!lightboxModal.classList.contains('active')) {
+      lastFocusedTrigger = document.activeElement;
+    }
     currentLightboxIndex = index;
     const work = filteredWorks[currentLightboxIndex];
 
+    lightboxMainImg.classList.add('is-loading');
+    lightboxMainImg.onload = () => lightboxMainImg.classList.remove('is-loading');
+    lightboxMainImg.onerror = () => lightboxMainImg.classList.remove('is-loading');
     lightboxMainImg.src = work.relPath;
+    if (lightboxMainImg.complete && lightboxMainImg.naturalWidth > 0) {
+      lightboxMainImg.classList.remove('is-loading');
+    }
     lightboxMainImg.alt = work.title;
     lightboxTitle.textContent = work.title;
     lightboxDesc.textContent = `${work.categoryName} · ${work.description}`;
@@ -480,6 +497,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     lightboxModal.setAttribute('aria-hidden', 'false');
     syncOverlayState();
     playChime(523.25, 0.12);
+    if (lightboxCloseBtn && document.activeElement !== lightboxPrevBtn && document.activeElement !== lightboxNextBtn) {
+      lightboxCloseBtn.focus({ preventScroll: true });
+    }
   }
 
   function closeLightbox() {
@@ -490,6 +510,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     lightboxZoomToggle.setAttribute('aria-pressed', 'false');
     lightboxZoomToggle.classList.remove('active');
     syncOverlayState();
+    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+      lastFocusedTrigger.focus({ preventScroll: true });
+      lastFocusedTrigger = null;
+    }
   }
 
   function nextLightbox() {
@@ -634,19 +658,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderNextBatch();
   });
 
-  // 9. 影音播放器切換控制
+  // 9. 影音播放器切換與直式影片比例偵測
+  const videoScreenContainer = mainVideoPlayer ? mainVideoPlayer.closest('.video-screen-container') : null;
+  function updateVideoAspect() {
+    if (!mainVideoPlayer || !videoScreenContainer) return;
+    const isPortrait = mainVideoPlayer.videoWidth > 0 && mainVideoPlayer.videoHeight > mainVideoPlayer.videoWidth;
+    videoScreenContainer.classList.toggle('is-portrait-video', isPortrait);
+  }
+  if (mainVideoPlayer) {
+    mainVideoPlayer.addEventListener('loadedmetadata', updateVideoAspect);
+  }
+
   playlistItems.forEach(item => {
     item.addEventListener('click', () => {
       playlistItems.forEach(i => i.classList.remove('active'));
       item.classList.add('active');
       const src = item.dataset.src;
+      if (videoScreenContainer) videoScreenContainer.classList.remove('is-portrait-video');
       mainVideoPlayer.src = src;
       mainVideoPlayer.play().catch(() => {});
       playChime(659.25, 0.15);
     });
   });
 
-  // 10. 亮暗主題切換
+  // 10. 亮暗主題切換（關閉過渡閃爍避免文字背景不同步）
   function syncThemeAria() {
     const isLight = document.body.classList.contains('light-theme');
     themeToggle.setAttribute('aria-pressed', String(isLight));
@@ -654,10 +689,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   themeToggle.addEventListener('click', () => {
+    document.body.classList.add('theme-switching');
     document.body.classList.toggle('light-theme');
     const isLight = document.body.classList.contains('light-theme');
     localStorage.setItem('theme_preference', isLight ? 'light' : 'dark');
     syncThemeAria();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.body.classList.remove('theme-switching');
+      });
+    });
     playChime(isLight ? 783.99 : 329.63, 0.15);
   });
 
